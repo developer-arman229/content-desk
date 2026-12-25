@@ -1,0 +1,10 @@
+{
+  "name": "ContentDesk - multi platform creator studio",
+  "short_name": "ContentDesk",
+  "description": "Multi-platform 30-day AI video scheduler, draft studio, and pre-upload reminder app.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f5f9",
+  "theme_color": "#1877f2",
+  "orientation": "portrait"
+}

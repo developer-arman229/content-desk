@@ -1,0 +1,15 @@
+{
+  "appId": "com.contentdesk.creatorstudio",
+  "appName": "ContentDesk - multi platform creator studio",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_icon_config_sample",
+      "iconColor": "#1877F2"
+    }
+  }
+}

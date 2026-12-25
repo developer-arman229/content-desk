@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ContentDesk - multi platform creator studio</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1877f2" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      font-family: "Noto Sans Bengali", "Hind Siliguri", "Inter", system-ui, -apple-system, sans-serif;
+      background-color: #f3f5f9;
+      color: #0f172a;
+    }
+    .tab-btn.active {
+      background-color: #1877f2;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(24, 119, 242, 0.25);
+    }
+    .glass-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .modal-backdrop {
+      background-color: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+    }
+    @keyframes slideInRight {
+      from {
+        transform: translateX(110%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    .animate-toast {
+      animation: slideInRight 0.3s ease-out forwards;
+    }
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">ContentDesk</h1>
+          <p class="text-xs text-slate-500 truncate">multi platform creator studio • FB / YT / IG / TikTok</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="simulateNotifBtn" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
+          <i data-lucide="bell-ring" class="w-4 h-4"></i>
+          ২ মিনিট আগের অ্যালার্ট টেস্ট
+        </button>
+
+        <div class="relative">
+          <button id="notifBellBtn" class="relative p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer" aria-label="নোটিফিকেশন">
+            <i data-lucide="bell" class="w-5 h-5 text-slate-700"></i>
+            <span id="notifBadge" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center hidden">0</span>
+          </button>
+          <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 max-w-[90vw] glass-card shadow-xl z-40 overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+              <span class="text-sm font-bold text-slate-800">নোটিফিকেশন</span>
+              <button id="clearNotifsBtn" class="text-xs text-blue-600 hover:underline cursor-pointer">সব মুছুন</button>
+            </div>
+            <div id="notifList" class="max-h-72 overflow-y-auto thin-scroll divide-y divide-slate-100"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex items-center gap-2 overflow-x-auto thin-scroll">
+      <button data-tab="overview" class="tab-btn active shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        ওভারভিউ
+      </button>
+      <button data-tab="schedule" class="tab-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+        <i data-lucide="list-video" class="w-4 h-4"></i>
+        ৩০ দিনের শিডিউল
+      </button>
+      <button data-tab="upload" class="tab-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+        ব্যাচ আপলোড ও AI
+      </button>
+      <button data-tab="insights" class="tab-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        পেজ অ্যানালাইসিস
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+    <!-- Notice Banner -->
+    <div class="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-blue-900">
+      <div class="flex items-start gap-2.5">
+        <i data-lucide="info" class="w-4 h-4 text-blue-600 mt-0.5 shrink-0"></i>
+        <span>এটি <strong>ContentDesk - multi platform creator studio</strong>। Facebook, YouTube, Instagram ও TikTok-এর জন্য ৩০ দিনের শিডিউল, AI ক্যাপশন ও ২–৩ মিনিট আগের অ্যালার্ট রেডি। আসল পেজ/চ্যানেল সংযোগের জন্য <code>backend/</code> সার্ভার ও API কী যুক্ত করুন।</span>
+      </div>
+      <button id="mobileSimAlertBtn" class="sm:hidden self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200 cursor-pointer">
+        <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+        অ্যালার্ট টেস্ট
+      </button>
+    </div>
+
+    
+    <!-- Multi-Platform Switcher -->
+    <div class="glass-card p-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5" id="platformSwitcher">
+        <span class="text-xs font-bold text-slate-500 mr-1">প্ল্যাটফর্ম:</span>
+        <button data-platform="all" class="platform-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white cursor-pointer">সব প্ল্যাটফর্ম</button>
+        <button data-platform="Facebook" class="platform-pill px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 cursor-pointer">Facebook</button>
+        <button data-platform="YouTube" class="platform-pill px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 cursor-pointer">YouTube</button>
+        <button data-platform="Instagram" class="platform-pill px-3 py-1 rounded-full text-xs font-semibold bg-pink-50 text-pink-700 border border-pink-200 cursor-pointer">Instagram</button>
+        <button data-platform="TikTok" class="platform-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-300 cursor-pointer">TikTok</button>
+      </div>
+      <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">APK / PWA রেডি</span>
+    </div>
+
+    <!-- Tab: Overview -->
+    <section id="tab-overview" class="space-y-5">
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="glass-card p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-500">মোট ভিডিও</span>
+            <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i data-lucide="film" class="w-4 h-4"></i></span>
+          </div>
+          <div id="kpiTotal" class="text-2xl font-bold text-slate-900">0</div>
+          <p class="text-[11px] text-slate-500 mt-1">৩০ দিনের প্ল্যানে যুক্ত</p>
+        </div>
+        <div class="glass-card p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-500">ড্রাফট ও প্রস্তুত</span>
+            <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="file-edit" class="w-4 h-4"></i></span>
+          </div>
+          <div id="kpiDraft" class="text-2xl font-bold text-slate-900">0</div>
+          <p class="text-[11px] text-slate-500 mt-1">রিভিউয়ের জন্য অপেক্ষায়</p>
+        </div>
+        <div class="glass-card p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-500">পাবলিশড</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-4 h-4"></i></span>
+          </div>
+          <div id="kpiPublished" class="text-2xl font-bold text-slate-900">0</div>
+          <p class="text-[11px] text-slate-500 mt-1">পেজে প্রকাশিত হয়েছে</p>
+        </div>
+        <div class="glass-card p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-500">সেরা আপলোড সময়</span>
+            <span class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center"><i data-lucide="clock" class="w-4 h-4"></i></span>
+          </div>
+          <div class="text-xl sm:text-2xl font-bold text-slate-900">রাত ৮:৩০</div>
+          <p class="text-[11px] text-slate-500 mt-1">পেজ ইনসাইটস অনুযায়ী (ডেমো)</p>
+        </div>
+      </div>
+
+      <!-- Next Video Spotlight & Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="glass-card p-5 lg:col-span-1 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wide text-blue-600">পরবর্তী ড্রাফট ভিডিও</span>
+              <span id="nextVideoCountdown" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">শিডিউলড</span>
+            </div>
+            <div id="nextVideoCard"></div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="overviewReviewNextBtn" class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition cursor-pointer">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+              রিভিউ ও পাবলিশ
+            </button>
+            <button id="quickAiSortBtn" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200 transition cursor-pointer" title="AI দিয়ে ৩০ দিনের ক্রম পুনর্গঠন">
+              <i data-lucide="sparkles" class="w-4 h-4 text-purple-600"></i>
+              AI সাজান
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-card p-5 lg:col-span-2">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">পেজের সেরা ভিউ সময় (ঘণ্টা অনুযায়ী)</h2>
+              <p class="text-xs text-slate-500">সন্ধ্যা ৭:৩০ – রাত ৯:৩০ এর মধ্যে দর্শক সক্রিয়তা সবচেয়ে বেশি (ডেমো ডেটা)</p>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 shrink-0">পিক: রাত ৮:৩০</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="overviewPeakChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Upcoming Strip -->
+      <div class="glass-card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-bold text-slate-900">আগামী ৫ দিনের শিডিউল প্রিভিউ</h2>
+          <button data-goto="schedule" class="text-xs font-semibold text-blue-600 hover:underline cursor-pointer">সব ৩০ দিন দেখুন →</button>
+        </div>
+        <div id="upcomingStrip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- Tab: 30-Day Schedule -->
+    <section id="tab-schedule" class="hidden space-y-4">
+      <div class="glass-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white cursor-pointer">সবগুলো</button>
+          <button data-filter="draft" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">ড্রাফট</button>
+          <button data-filter="published" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">পাবলিশড</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="scheduleSearch" type="text" placeholder="টাইটেল বা ক্যাটাগরি খুঁজুন..." class="w-full sm:w-60 px-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <button id="scheduleAiReorderBtn" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-semibold hover:bg-purple-700 transition cursor-pointer">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            AI ক্রম সাজান
+          </button>
+        </div>
+      </div>
+
+      <div id="scheduleGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Tab: Batch Upload & AI Analyze -->
+    <section id="tab-upload" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="glass-card p-6 flex flex-col items-center justify-center text-center border-2 border-dashed border-blue-200 bg-blue-50/40">
+          <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mb-3">
+            <i data-lucide="upload-cloud" class="w-7 h-7"></i>
+          </div>
+          <h2 class="text-lg font-bold text-slate-900">একসাথে ৩০টি ভিডিও আপলোড করুন</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 max-w-md">
+            তোমার ডিভাইস থেকে একাধিক ভিডিও নির্বাচন করো (সর্বোচ্চ ৩০টি), অথবা সরাসরি ডেমো ৩০টি ভিডিও লোড করে AI অ্যানালাইসিস ও শিডিউলিং টেস্ট করো।
+          </p>
+          <input id="videoFileInput" type="file" multiple accept="video/*" class="hidden" />
+          <div class="flex flex-wrap items-center justify-center gap-2.5 mt-5">
+            <button id="chooseFilesBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition cursor-pointer">
+              <i data-lucide="folder-open" class="w-4 h-4"></i>
+              ভিডিও ফাইল বাছাই করুন
+            </button>
+            <button id="loadDemo30Btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-slate-800 border border-slate-300 text-sm font-semibold hover:bg-slate-50 transition cursor-pointer">
+              <i data-lucide="wand-2" class="w-4 h-4 text-purple-600"></i>
+              ডেমো ৩০টি ভিডিও রিসেট/লোড
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-card p-6 space-y-4">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="cpu" class="w-5 h-5 text-purple-600"></i>
+            AI অ্যানালাইসিস ও শিডিউল সেটিংস
+          </h2>
+          <div class="space-y-3 text-sm">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">কন্টেন্ট সাজানোর কৌশল</label>
+              <select id="aiStrategySelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="balanced">ব্যালেন্সড (প্রতিদিন ভিন্ন ক্যাটাগরি ও হাই রিচ শুরুতে)</option>
+                <option value="engagement">সর্বোচ্চ এনগেজমেন্ট স্কোর আগে</option>
+                <option value="chronological">আপলোডের ক্রম অনুযায়ী</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">নোটিফিকেশন রিমাইন্ডার সময়</label>
+              <select id="reminderLeadSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="2">আপলোডের ২ মিনিট আগে</option>
+                <option value="3" selected>আপলোডের ৩ মিনিট আগে</option>
+                <option value="5">আপলোডের ৫ মিনিট আগে</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="runAiPipelineBtn" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-purple-600 text-white text-sm font-bold hover:bg-purple-700 transition cursor-pointer">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            AI অ্যানালাইসিস চালান ও ৩০ দিনে সাজান
+          </button>
+
+          <div id="aiProgressWrap" class="hidden space-y-2 pt-2">
+            <div class="flex items-center justify-between text-xs font-semibold text-purple-700">
+              <span id="aiProgressLabel">ভিডিও অ্যানালাইসিস চলছে...</span>
+              <span id="aiProgressPct">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-purple-100 rounded-full overflow-hidden">
+              <div id="aiProgressBar" class="h-full bg-purple-600 transition-all duration-200" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-slate-900">আপলোড কিউ (<span id="queueCount">0</span>টি ভিডিও)</h3>
+          <span class="text-xs text-slate-500">প্রতিটি ভিডিওর টাইটেল, ডেসক্রিপশন ও হ্যাশট্যাগ স্বয়ংক্রিয়ভাবে প্রস্তুত</span>
+        </div>
+        <div id="uploadQueueList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-80 overflow-y-auto thin-scroll pr-1"></div>
+      </div>
+    </section>
+
+    <!-- Tab: Page Insights -->
+    <section id="tab-insights" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="glass-card p-5">
+          <h2 class="text-base font-bold text-slate-900 mb-1">ঘণ্টাভিত্তিক দর্শক সক্রিয়তা</h2>
+          <p class="text-xs text-slate-500 mb-4">তোমার ফেসবুক পেজের গড় ভিউ (ডেমো ডেটা)</p>
+          <div class="relative h-72">
+            <canvas id="insightsHourlyChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card p-5">
+          <h2 class="text-base font-bold text-slate-900 mb-1">সপ্তাহের কোন দিনে বেশি রিচ</h2>
+          <p class="text-xs text-slate-500 mb-4">বৃহস্পতিবার ও শুক্রবার রাতের পোস্টে রিচ বেশি (ডেমো ডেটা)</p>
+          <div class="relative h-72">
+            <canvas id="insightsWeekdayChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card p-5">
+        <h3 class="text-base font-bold text-slate-900 mb-3">AI-প্রস্তাবিত সেরা শিডিউলিং রুল</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div class="p-4 rounded-xl bg-blue-50 border border-blue-100">
+            <div class="font-bold text-blue-900 mb-1">রবিবার – বুধবার</div>
+            <p class="text-xs text-blue-800">সেরা সময়: <strong>রাত ৮:১৫</strong>। টিপস ও শিক্ষামূলক ছোট রিলস ভালো পারফর্ম করে।</p>
+          </div>
+          <div class="p-4 rounded-xl bg-purple-50 border border-purple-100">
+            <div class="font-bold text-purple-900 mb-1">বৃহস্পতিবার</div>
+            <p class="text-xs text-purple-800">সেরা সময়: <strong>রাত ৮:৩০</strong>। বিনোদনমূলক বা স্টোরিটেলিং ভিডিও রাখুন।</p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+            <div class="font-bold text-emerald-900 mb-1">শুক্রবার – শনিবার</div>
+            <p class="text-xs text-emerald-800">সেরা সময়: <strong>দুপুর ৩:০০</strong> বা <strong>রাত ৯:০০</strong>। ট্রেন্ডিং ও শেয়ারযোগ্য কন্টেন্ট দিন।</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Review & Publish Modal -->
+  <div id="reviewModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto thin-scroll shadow-2xl border border-slate-200">
+      <div class="sticky top-0 bg-white px-5 py-4 border-b border-slate-100 flex items-center justify-between z-10">
+        <div>
+          <span id="modalDayLabel" class="text-xs font-bold text-blue-600">দিন ১</span>
+          <h3 class="text-base font-bold text-slate-900">ভিডিও রিভিউ ও ড্রাফট থেকে পাবলিশ</h3>
+        </div>
+        <button id="closeModalBtn" class="p-2 rounded-lg hover:bg-slate-100 cursor-pointer" aria-label="বন্ধ করুন">
+          <i data-lucide="x" class="w-5 h-5 text-slate-500"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div id="modalPreviewThumb" class="rounded-xl overflow-hidden border border-slate-200"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">নির্ধারিত তারিখ</label>
+            <input id="modalDateInput" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">পিক টাইম</label>
+            <input id="modalTimeInput" type="time" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">টাইটেল</label>
+          <input id="modalTitleInput" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ডেসক্রিপশন</label>
+          <textarea id="modalDescInput" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-slate-700">হ্যাশট্যাগ</label>
+            <button id="copyCaptionBtn" class="text-xs font-semibold text-blue-600 hover:underline inline-flex items-center gap-1 cursor-pointer">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              সম্পূর্ণ ক্যাপশন কপি
+            </button>
+          </div>
+          <input id="modalTagsInput" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100 flex-wrap gap-2">
+          <div class="text-xs text-slate-500" id="modalMetaInfo"></div>
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="saveDraftBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-sm font-semibold hover:bg-slate-200 transition cursor-pointer">
+              ড্রাফট সেভ করুন
+            </button>
+            <button id="publishNowBtn" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition cursor-pointer shadow-sm">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              এখনই পাবলিশ করুন
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast / Push Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2.5 max-w-sm w-[calc(100vw-2rem)]"></div>
+
+  <script>
+    const STORAGE_KEY = "fb30_scheduler_state_v1";
+
+    const DEMO_TEMPLATES = [
+      { title: "স্মার্টফোন দিয়ে প্রফেশনাল ভিডিও এডিটিংয়ের ৫টি গোপন টিপস", category: "টিপস", score: 96, duration: "01:12", gradient: "from-blue-600 to-indigo-700" },
+      { title: "সকালের এই ৩টি অভ্যাস আপনার পুরো দিন বদলে দেবে", category: "লাইফস্টাইল", score: 93, duration: "00:58", gradient: "from-emerald-500 to-teal-700" },
+      { title: "বাজেটের মধ্যে সেরা মাইক্রোফোন কোনটি? বাস্তব টেস্ট", category: "রিভিউ", score: 91, duration: "02:05", gradient: "from-slate-700 to-slate-900" },
+      { title: "দ্রুত কন্টেন্ট আইডিয়া বের করার সহজ ফর্মুলা", category: "শিক্ষামূলক", score: 95, duration: "01:24", gradient: "from-purple-600 to-fuchsia-700" },
+      { title: "এক মিনিটে সুন্দর থাম্বনেইল বানানোর নিয়ম", category: "টিপস", score: 89, duration: "01:02", gradient: "from-orange-500 to-rose-600" },
+      { title: "রিলস ভিডিওর রিচ বাড়াতে এই ভুলগুলো এড়িয়ে চলুন", category: "গ্রোথ", score: 98, duration: "00:49", gradient: "from-cyan-600 to-blue-700" },
+      { title: "আমার ডেইলি শুটিং সেটআপ ট্যুর (কম খরচে)", category: "ভ্লগ", score: 87, duration: "01:45", gradient: "from-amber-500 to-orange-600" },
+      { title: "ভালো অডিও রেকর্ডের জন্য ঘর কীভাবে সাজাবেন", category: "টিপস", score: 88, duration: "01:18", gradient: "from-teal-600 to-cyan-800" },
+      { title: "ফেসবুক পেজে ফলোয়ার অর্গানিকভাবে বাড়ানোর কৌশল", category: "গ্রোথ", score: 97, duration: "01:33", gradient: "from-indigo-600 to-violet-700" },
+      { title: "ব্যস্ত সময়েও প্রতিদিন ভিডিও বানানোর রুটিন", category: "লাইফস্টাইল", score: 90, duration: "00:54", gradient: "from-rose-500 to-pink-700" }
+    ];
+
+    const CATEGORY_TAGS = {
+      "টিপস": "#ভিডিওটিপস #কন্টেন্টক্রিয়েটর #বাংলাটিউটোরিয়াল #ReelsBD",
+      "লাইফস্টাইল": "#লাইফস্টাইল #দৈনন্দিনজীবন #বাংলাভ্লগ #MotivationBD",
+      "রিভিউ": "#টেকরিভিউ #গ্যাজেট #বাংলাটেক #GadgetReviewBD",
+      "শিক্ষামূলক": "#শেখুন #ক্যারিয়ারটিপস #জ্ঞান #BanglaTips",
+      "গ্রোথ": "#ফেসবুকগ্রোথ #রিচবাড়ান #ডিজিটালমার্কেটিং #PageGrowth",
+      "ভ্লগ": "#মিনিভ্লগ #সেটআপট্যুর #BanglaVlog #BehindTheScenes"
+    };
+
+    const PEAK_SLOTS = {
+      0: "20:15", // Sun
+      1: "20:15", // Mon
+      2: "20:30", // Tue
+      3: "20:15", // Wed
+      4: "20:30", // Thu
+      5: "15:00", // Fri
+      6: "21:00"  // Sat
+    };
+
+    const BANGLA_DIGITS = ["০","১","২","৩","৪","৫","৬","৭","৮","৯"];
+    function toBn(val) {
+      return String(val).replace(/\d/g, d => BANGLA_DIGITS[d]);
+    }
+
+    function addDays(baseDate, days) {
+      const d = new Date(baseDate.getTime());
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function formatDateISO(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatBnTime(hhmm) {
+      const [hStr, mStr] = (hhmm || "20:30").split(":");
+      const h = parseInt(hStr, 10);
+      const period = h >= 18 ? "রাত" : h >= 15 ? "বিকেল" : h >= 12 ? "দুপুর" : "সকাল";
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${period} ${toBn(h12)}:${toBn(mStr)}`;
+    }
+
+    function generateDemo30() {
+      const base = new Date();
+      const items = [];
+      for (let i = 0; i < 30; i++) {
+        const tpl = DEMO_TEMPLATES[i % DEMO_TEMPLATES.length];
+        const part = Math.floor(i / DEMO_TEMPLATES.length) + 1;
+        const d = addDays(base, i);
+        const slot = PEAK_SLOTS[d.getDay()] || "20:30";
+        items.push({
+          id: `vid-${Date.now()}-${i}`,
+          day: i + 1,
+          title: part === 1 ? tpl.title : `${tpl.title} (পর্ব ${toBn(part)})`,
+          description: `এই ভিডিওতে আমরা সহজভাবে দেখিয়েছি "${tpl.title}" সম্পর্কে প্রয়োজনীয় সব ধাপ। ভিডিওটি ভালো লাগলে লাইক, কমেন্ট ও শেয়ার করে পাশে থাকুন!`,
+          hashtags: CATEGORY_TAGS[tpl.category] || "#BanglaVideo #Reels",
+          category: tpl.category,
+          score: Math.max(78, Math.min(99, tpl.score - (part - 1) * 3 + ((i * 7) % 5) - 2)),
+          duration: tpl.duration,
+          gradient: tpl.gradient,
+          date: formatDateISO(d),
+          time: slot,
+          status: i < 2 ? "published" : "draft",
+          fileName: `video_${String(i + 1).padStart(2, "0")}.mp4`
+        });
+      }
+      return items;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.videos) && parsed.videos.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return {
+        videos: generateDemo30(),
+        notifications: [
+          {
+            id: "n-init-1",
+            title: "শিডিউল তৈরি সম্পন্ন",
+            body: "AI আপনার ৩০টি ভিডিও বিশ্লেষণ করে সেরা সময়ে ড্রাফট হিসেবে সাজিয়ে রেখেছে।",
+            time: "এইমাত্র",
+            videoId: null
+          }
+        ],
+        reminderLead: 3
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    let state = loadState();
+    let currentTab = "overview";
+    let currentFilter = "all";
+    let searchQuery = "";
+    let editingVideoId = null;
+    let charts = {};
+
+    function getThumbHTML(video, compact = false) {
+      return `
+        <div class="relative w-full ${compact ? "h-24" : "h-36 sm:h-44"} bg-gradient-to-br ${video.gradient} flex items-center justify-center p-3 text-white overflow-hidden">
+          <div class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/35 text-[10px] font-semibold backdrop-blur-sm">
+            ${video.category}
+          </div>
+          <div class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/45 text-[10px] font-mono">
+            ${video.duration}
+          </div>
+          <div class="w-11 h-11 rounded-full bg-white/25 backdrop-blur-sm flex items-center justify-center border border-white/40">
+            <svg class="w-5 h-5 fill-white ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+        </div>
+      `;
+    }
+
+    function showToast({ title, body, type = "info", actionLabel = null, onAction = null }) {
+      const container = document.getElementById("toastContainer");
+      const colors = {
+        info: "bg-slate-900 text-white border-slate-700",
+        success: "bg-emerald-700 text-white border-emerald-600",
+        alert: "bg-white text-slate-900 border-amber-300 shadow-2xl ring-2 ring-amber-400/50"
+      };
+      const el = document.createElement("div");
+      el.className = `animate-toast rounded-2xl border p-4 ${colors[type] || colors.info}`;
+      el.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold ${type === "alert" ? "text-amber-700" : ""}">${title}</div>
+            <p class="text-xs mt-1 ${type === "alert" ? "text-slate-700" : "text-slate-100"}">${body}</p>
+          </div>
+          <button class="toast-close p-1 opacity-70 hover:opacity-100 cursor-pointer">✕</button>
+        </div>
+        ${actionLabel ? `<div class="mt-3 flex gap-2"><button class="toast-action px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 cursor-pointer">${actionLabel}</button></div>` : ""}
+      `;
+      el.querySelector(".toast-close").addEventListener("click", () => el.remove());
+      if (actionLabel && onAction) {
+        el.querySelector(".toast-action").addEventListener("click", () => {
+          onAction();
+          el.remove();
+        });
+      }
+      container.appendChild(el);
+      setTimeout(() => {
+        if (el.parentNode) el.remove();
+      }, type === "alert" ? 12000 : 4500);
+    }
+
+    function addNotification(title, body, videoId = null) {
+      state.notifications.unshift({
+        id: `n-${Date.now()}`,
+        title,
+        body,
+        time: "এইমাত্র",
+        videoId
+      });
+      state.notifications = state.notifications.slice(0, 15);
+      saveState();
+      renderNotifications();
+    }
+
+    function renderNotifications() {
+      const badge = document.getElementById("notifBadge");
+      const list = document.getElementById("notifList");
+      const count = state.notifications.length;
+      if (count > 0) {
+        badge.textContent = toBn(count);
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+
+      if (count === 0) {
+        list.innerHTML = `<div class="p-4 text-center text-xs text-slate-500">কোনো নতুন নোটিফিকেশন নেই</div>`;
+        return;
+      }
+
+      list.innerHTML = state.notifications.map(n => `
+        <div class="p-3 hover:bg-slate-50 transition ${n.videoId ? "cursor-pointer" : ""}" data-notif-vid="${n.videoId || ""}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-800">${n.title}</span>
+            <span class="text-[10px] text-slate-400">${n.time}</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-1">${n.body}</p>
+        </div>
+      `).join("");
+
+      list.querySelectorAll("[data-notif-vid]").forEach(el => {
+        const vid = el.getAttribute("data-notif-vid");
+        if (vid) {
+          el.addEventListener("click", () => {
+            document.getElementById("notifDropdown").classList.add("hidden");
+            openReviewModal(vid);
+          });
+        }
+      });
+    }
+
+    function simulatePreUploadAlert() {
+      const nextDraft = state.videos.find(v => v.status === "draft") || state.videos[0];
+      if (!nextDraft) return;
+      const lead = document.getElementById("reminderLeadSelect").value || state.reminderLead || 3;
+      const title = `⏰ আর মাত্র ${toBn(lead)} মিনিট বাকি!`;
+      const body = `দিন ${toBn(nextDraft.day)}: "${nextDraft.title}" ভিডিওটি ${formatBnTime(nextDraft.time)}-এ আপলোডের সময় হয়েছে। এখনই রিভিউ করে পাবলিশ করুন।`;
+      addNotification(title, body, nextDraft.id);
+      showToast({
+        title,
+        body,
+        type: "alert",
+        actionLabel: "রিভিউ ও পাবলিশ করুন",
+        onAction: () => openReviewModal(nextDraft.id)
+      });
+    }
+
+    function renderOverview() {
+      const total = state.videos.length;
+      const draft = state.videos.filter(v => v.status === "draft").length;
+      const published = state.videos.filter(v => v.status === "published").length;
+
+      document.getElementById("kpiTotal").textContent = toBn(total);
+      document.getElementById("kpiDraft").textContent = toBn(draft);
+      document.getElementById("kpiPublished").textContent = toBn(published);
+
+      const nextVideo = state.videos.find(v => v.status === "draft") || state.videos[0];
+      const card = document.getElementById("nextVideoCard");
+      const btn = document.getElementById("overviewReviewNextBtn");
+
+      if (nextVideo) {
+        card.innerHTML = `
+          <div class="rounded-xl overflow-hidden border border-slate-200 mb-3">${getThumbHTML(nextVideo, true)}</div>
+          <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
+            <span class="font-bold text-blue-600">দিন ${toBn(nextVideo.day)}</span>
+            <span>•</span>
+            <span>${nextVideo.date} • ${formatBnTime(nextVideo.time)}</span>
+          </div>
+          <h3 class="text-sm font-bold text-slate-900 line-clamp-2">${nextVideo.title}</h3>
+          <p class="text-xs text-slate-500 mt-1 line-clamp-2">${nextVideo.hashtags}</p>
+        `;
+        btn.disabled = false;
+        btn.onclick = () => openReviewModal(nextVideo.id);
+        document.getElementById("nextVideoCountdown").textContent = nextVideo.status === "published" ? "পাবলিশড" : `স্কোর ${toBn(nextVideo.score)}/১০০`;
+      }
+
+      const upcoming = state.videos.slice(0, 5);
+      document.getElementById("upcomingStrip").innerHTML = upcoming.map(v => `
+        <button data-open-id="${v.id}" class="text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition cursor-pointer flex flex-col gap-1.5">
+          <div class="flex items-center justify-between w-full">
+            <span class="text-[11px] font-bold text-blue-600">দিন ${toBn(v.day)}</span>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${v.status === "published" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}">
+              ${v.status === "published" ? "পাবলিশড" : "ড্রাফট"}
+            </span>
+          </div>
+          <div class="text-xs font-semibold text-slate-800 line-clamp-2">${v.title}</div>
+          <div class="text-[11px] text-slate-500 mt-auto">${formatBnTime(v.time)}</div>
+        </button>
+      `).join("");
+
+      document.querySelectorAll("#upcomingStrip [data-open-id]").forEach(el => {
+        el.addEventListener("click", () => openReviewModal(el.getAttribute("data-open-id")));
+      });
+    }
+
+    function renderSchedule() {
+      const grid = document.getElementById("scheduleGrid");
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = state.videos.filter(v => {
+        if (currentFilter !== "all" && v.status !== currentFilter) return false;
+        if (q && !v.title.toLowerCase().includes(q) && !v.category.toLowerCase().includes(q) && !v.hashtags.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full glass-card p-10 text-center text-sm text-slate-500">কোনো ভিডিও পাওয়া যায়নি। ফিল্টার বা সার্চ পরিবর্তন করে দেখুন।</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((v, idx) => `
+        <article class="glass-card overflow-hidden flex flex-col">
+          ${getThumbHTML(v, true)}
+          <div class="p-4 flex-1 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-blue-600">দিন ${toBn(v.day)} • ${formatBnTime(v.time)}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${v.status === "published" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}">
+                ${v.status === "published" ? "পাবলিশড" : "ড্রাফট"}
+              </span>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900 line-clamp-2">${v.title}</h3>
+            <p class="text-xs text-slate-500 line-clamp-2">${v.description}</p>
+            <p class="text-[11px] text-blue-700 line-clamp-1">${v.hashtags}</p>
+            <div class="pt-2 mt-auto border-t border-slate-100 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <button data-move-up="${v.id}" class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 cursor-pointer" title="আগে আনুন">↑</button>
+                <button data-move-down="${v.id}" class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 cursor-pointer" title="পরে পাঠান">↓</button>
+                <span class="text-[11px] text-slate-500 ml-1">স্কোর ${toBn(v.score)}</span>
+              </div>
+              <button data-review-id="${v.id}" class="px-3 py-1.5 rounded-lg ${v.status === "published" ? "bg-slate-100 text-slate-700 hover:bg-slate-200" : "bg-blue-600 text-white hover:bg-blue-700"} text-xs font-semibold transition cursor-pointer">
+                ${v.status === "published" ? "দেখুন" : "রিভিউ ও পাবলিশ"}
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll("[data-review-id]").forEach(b => b.addEventListener("click", () => openReviewModal(b.getAttribute("data-review-id"))));
+      grid.querySelectorAll("[data-move-up]").forEach(b => b.addEventListener("click", () => moveVideo(b.getAttribute("data-move-up"), -1)));
+      grid.querySelectorAll("[data-move-down]").forEach(b => b.addEventListener("click", () => moveVideo(b.getAttribute("data-move-down"), 1)));
+    }
+
+    function moveVideo(id, dir) {
+      const idx = state.videos.findIndex(v => v.id === id);
+      const target = idx + dir;
+      if (idx === -1 || target < 0 || target >= state.videos.length) return;
+      const temp = state.videos[idx];
+      state.videos[idx] = state.videos[target];
+      state.videos[target] = temp;
+      recomputeDaysAndDates();
+      saveState();
+      renderAll();
+    }
+
+    function recomputeDaysAndDates() {
+      const base = new Date();
+      state.videos.forEach((v, i) => {
+        v.day = i + 1;
+        const d = addDays(base, i);
+        v.date = formatDateISO(d);
+        v.time = PEAK_SLOTS[d.getDay()] || "20:30";
+      });
+    }
+
+    function runAiArrange(strategy = "balanced") {
+      if (strategy === "engagement") {
+        state.videos.sort((a, b) => b.score - a.score);
+      } else if (strategy === "balanced") {
+        // Group by category and interleave highest-scoring videos first
+        const groups = {};
+        [...state.videos].sort((a, b) => b.score - a.score).forEach(v => {
+          if (!groups[v.category]) groups[v.category] = [];
+          groups[v.category].push(v);
+        });
+        const keys = Object.keys(groups);
+        const result = [];
+        while (result.length < state.videos.length) {
+          for (const k of keys) {
+            if (groups[k].length) result.push(groups[k].shift());
+          }
+        }
+        state.videos = result;
+      }
+      recomputeDaysAndDates();
+      saveState();
+      renderAll();
+    }
+
+    function renderUploadQueue() {
+      document.getElementById("queueCount").textContent = toBn(state.videos.length);
+      document.getElementById("uploadQueueList").innerHTML = state.videos.map(v => `
+        <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br ${v.gradient} text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+            ${toBn(v.day)}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold text-slate-800 truncate">${v.title}</div>
+            <div class="text-[10px] text-slate-500">${v.fileName} • ${v.category} • স্কোর ${toBn(v.score)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openReviewModal(id) {
+      const video = state.videos.find(v => v.id === id);
+      if (!video) return;
+      editingVideoId = id;
+      document.getElementById("modalDayLabel").textContent = `দিন ${toBn(video.day)} • ${video.category}`;
+      document.getElementById("modalPreviewThumb").innerHTML = getThumbHTML(video, false);
+      document.getElementById("modalDateInput").value = video.date;
+      document.getElementById("modalTimeInput").value = video.time;
+      document.getElementById("modalTitleInput").value = video.title;
+      document.getElementById("modalDescInput").value = video.description;
+      document.getElementById("modalTagsInput").value = video.hashtags;
+      document.getElementById("modalMetaInfo").textContent = video.status === "published" ? "স্ট্যাটাস: পাবলিশড ✅" : "স্ট্যাটাস: ড্রাফট (রিভিউয়ের জন্য প্রস্তুত)";
+      document.getElementById("publishNowBtn").textContent = video.status === "published" ? "আবার আপডেট করুন" : "এখনই পাবলিশ করুন";
+      document.getElementById("reviewModal").classList.remove("hidden");
+    }
+
+    function closeReviewModal() {
+      document.getElementById("reviewModal").classList.add("hidden");
+      editingVideoId = null;
+    }
+
+    function initCharts() {
+      if (typeof Chart === "undefined") return;
+      const hourLabels = ["সকাল ৯", "দুপুর ১২", "বিকেল ৩", "সন্ধ্যা ৬", "সন্ধ্যা ৭:৩০", "রাত ৮:৩০", "রাত ৯:৩০", "রাত ১১"];
+      const hourViews = [1200, 2400, 3800, 4900, 8100, 11400, 9600, 4300];
+
+      const overviewCtx = document.getElementById("overviewPeakChart");
+      if (overviewCtx && !charts.overviewPeak) {
+        charts.overviewPeak = new Chart(overviewCtx, {
+          type: "line",
+          data: {
+            labels: hourLabels,
+            datasets: [{
+              label: "গড় ভিউ (ডেমো)",
+              data: hourViews,
+              borderColor: "#1877f2",
+              backgroundColor: "rgba(24,119,242,0.12)",
+              fill: true,
+              tension: 0.4,
+              pointRadius: 4,
+              pointBackgroundColor: "#1877f2"
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: "#f1f5f9" } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      const hourlyCtx = document.getElementById("insightsHourlyChart");
+      if (hourlyCtx && !charts.insightsHourly) {
+        charts.insightsHourly = new Chart(hourlyCtx, {
+          type: "bar",
+          data: {
+            labels: hourLabels,
+            datasets: [{
+              label: "দর্শক সক্রিয়তা",
+              data: hourViews,
+              backgroundColor: hourViews.map(v => v >= 9000 ? "#7c3aed" : "#60a5fa"),
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: "#f1f5f9" } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      const weekdayCtx = document.getElementById("insightsWeekdayChart");
+      if (weekdayCtx && !charts.insightsWeekday) {
+        charts.insightsWeekday = new Chart(weekdayCtx, {
+          type: "bar",
+          data: {
+            labels: ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"],
+            datasets: [{
+              label: "গড় রিচ",
+              data: [6800, 6200, 7400, 7900, 10800, 11900, 9100],
+              backgroundColor: "#10b981",
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: "#f1f5f9" } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ["overview", "schedule", "upload", "insights"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+      });
+      if (tab === "insights" || tab === "overview") {
+        setTimeout(initCharts, 40);
+      }
+    }
+
+    function renderAll() {
+      renderOverview();
+      renderSchedule();
+      renderUploadQueue();
+      renderNotifications();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Event Bindings
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    document.querySelectorAll("[data-goto]").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-goto")));
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.getAttribute("data-filter");
+        document.querySelectorAll(".filter-btn").forEach(b => {
+          const isActive = b === btn;
+          b.className = isActive
+            ? "filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white cursor-pointer"
+            : "filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer";
+        });
+        renderSchedule();
+      });
+    });
+
+    document.getElementById("scheduleSearch").addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderSchedule();
+    });
+
+    document.getElementById("simulateNotifBtn").addEventListener("click", simulatePreUploadAlert);
+    document.getElementById("mobileSimAlertBtn").addEventListener("click", simulatePreUploadAlert);
+
+    document.getElementById("notifBellBtn").addEventListener("click", e => {
+      e.stopPropagation();
+      document.getElementById("notifDropdown").classList.toggle("hidden");
+    });
+
+    document.addEventListener("click", e => {
+      const dd = document.getElementById("notifDropdown");
+      if (!dd.contains(e.target) && !document.getElementById("notifBellBtn").contains(e.target)) {
+        dd.classList.add("hidden");
+      }
+    });
+
+    document.getElementById("clearNotifsBtn").addEventListener("click", () => {
+      state.notifications = [];
+      saveState();
+      renderNotifications();
+    });
+
+    document.getElementById("quickAiSortBtn").addEventListener("click", () => {
+      runAiArrange("balanced");
+      showToast({ title: "AI সাজানো সম্পন্ন", body: "৩০টি ভিডিও ক্যাটাগরি ও রিচ স্কোর অনুযায়ী পুনরায় সাজানো হয়েছে।", type: "success" });
+    });
+
+    document.getElementById("scheduleAiReorderBtn").addEventListener("click", () => {
+      runAiArrange("balanced");
+      showToast({ title: "AI ক্রম আপডেট", body: "সেরা এনগেজমেন্ট ভিডিওগুলো শুরুতে ও ভিন্ন ক্যাটাগরিতে সাজানো হলো।", type: "success" });
+    });
+
+    document.getElementById("chooseFilesBtn").addEventListener("click", () => {
+      document.getElementById("videoFileInput").click();
+    });
+
+    document.getElementById("videoFileInput").addEventListener("change", e => {
+      const files = Array.from(e.target.files || []).slice(0, 30);
+      if (!files.length) return;
+      const base = new Date();
+      state.videos = files.map((file, i) => {
+        const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ");
+        const tpl = DEMO_TEMPLATES[i % DEMO_TEMPLATES.length];
+        const d = addDays(base, i);
+        return {
+          id: `up-${Date.now()}-${i}`,
+          day: i + 1,
+          title: cleanName || tpl.title,
+          description: `"${cleanName}" নিয়ে তৈরি আজকের ভিডিওটি দেখুন এবং আপনার মতামত কমেন্টে জানান!`,
+          hashtags: CATEGORY_TAGS[tpl.category] || "#BanglaVideo #Reels",
+          category: tpl.category,
+          score: 84 + ((i * 7) % 15),
+          duration: "01:00",
+          gradient: tpl.gradient,
+          date: formatDateISO(d),
+          time: PEAK_SLOTS[d.getDay()] || "20:30",
+          status: "draft",
+          fileName: file.name
+        };
+      });
+      saveState();
+      renderAll();
+      showToast({ title: `${toBn(files.length)}টি ভিডিও যুক্ত হয়েছে`, body: "এবার 'AI অ্যানালাইসিস চালান' বাটনে চাপ দিয়ে ৩০ দিনের শিডিউল তৈরি করুন।", type: "success" });
+    });
+
+    document.getElementById("loadDemo30Btn").addEventListener("click", () => {
+      state.videos = generateDemo30();
+      saveState();
+      renderAll();
+      showToast({ title: "৩০টি ডেমো ভিডিও লোড হয়েছে", body: "ড্রাফট, ক্যাপশন, হ্যাশট্যাগ ও শিডিউল সব প্রস্তুত।", type: "success" });
+    });
+
+    let aiTimer = null;
+    document.getElementById("runAiPipelineBtn").addEventListener("click", () => {
+      const wrap = document.getElementById("aiProgressWrap");
+      const bar = document.getElementById("aiProgressBar");
+      const pctEl = document.getElementById("aiProgressPct");
+      const lbl = document.getElementById("aiProgressLabel");
+      const strategy = document.getElementById("aiStrategySelect").value;
+      state.reminderLead = Number(document.getElementById("reminderLeadSelect").value);
+
+      wrap.classList.remove("hidden");
+      let pct = 0;
+      if (aiTimer) clearInterval(aiTimer);
+      aiTimer = setInterval(() => {
+        pct += 10;
+        bar.style.width = `${pct}%`;
+        pctEl.textContent = `${toBn(pct)}%`;
+        if (pct < 40) lbl.textContent = "ভিডিও কন্টেন্ট ও দৈর্ঘ্য বিশ্লেষণ হচ্ছে...";
+        else if (pct < 75) lbl.textContent = "পেজ ইনসাইটস ও পিক টাইম মেলানো হচ্ছে...";
+        else lbl.textContent = "টাইটেল, ডেসক্রিপশন ও হ্যাশট্যাগ তৈরি হচ্ছে...";
+
+        if (pct >= 100) {
+          clearInterval(aiTimer);
+          aiTimer = null;
+          lbl.textContent = "সম্পন্ন! ৩০ দিনের শিডিউল প্রস্তুত।";
+          runAiArrange(strategy);
+          addNotification("AI অ্যানালাইসিস সম্পন্ন", "৩০টি ভিডিও সেরা সময়ে সাজিয়ে ড্রাফট হিসেবে সংরক্ষণ করা হয়েছে।", state.videos[0]?.id || null);
+          showToast({ title: "AI অ্যানালাইসিস সম্পন্ন", body: "এখন '৩০ দিনের শিডিউল' ট্যাবে গিয়ে প্রতিটি ভিডিও রিভিউ ও পাবলিশ করতে পারবেন।", type: "success" });
+        }
+      }, 150);
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeReviewModal);
+    document.getElementById("reviewModal").addEventListener("click", e => {
+      if (e.target.id === "reviewModal") closeReviewModal();
+    });
+
+    function saveModalChanges(publish = false) {
+      const video = state.videos.find(v => v.id === editingVideoId);
+      if (!video) return;
+      video.date = document.getElementById("modalDateInput").value;
+      video.time = document.getElementById("modalTimeInput").value;
+      video.title = document.getElementById("modalTitleInput").value.trim() || video.title;
+      video.description = document.getElementById("modalDescInput").value.trim();
+      video.hashtags = document.getElementById("modalTagsInput").value.trim();
+      if (publish) {
+        video.status = "published";
+        addNotification("ভিডিও পাবলিশ হয়েছে ✅", `দিন ${toBn(video.day)}: "${video.title}" সফলভাবে প্রকাশিত হয়েছে (ডেমো)।`, video.id);
+        showToast({ title: "পাবলিশ সফল! ✅", body: `দিন ${toBn(video.day)}-এর ভিডিওটি ড্রাফট থেকে ফেসবুক পেজে পাবলিশ হয়েছে (সিমুলেটেড)।`, type: "success" });
+      } else {
+        showToast({ title: "ড্রাফট সংরক্ষিত", body: "তোমার পরিবর্তনগুলো ড্রাফটে সেভ করা হয়েছে।", type: "info" });
+      }
+      saveState();
+      closeReviewModal();
+      renderAll();
+    }
+
+    document.getElementById("saveDraftBtn").addEventListener("click", () => saveModalChanges(false));
+    document.getElementById("publishNowBtn").addEventListener("click", () => saveModalChanges(true));
+
+    document.getElementById("copyCaptionBtn").addEventListener("click", () => {
+      const text = `${document.getElementById("modalTitleInput").value}\n\n${document.getElementById("modalDescInput").value}\n\n${document.getElementById("modalTagsInput").value}`;
+      const fallbackCopy = () => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        ta.remove();
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+      showToast({ title: "কপি হয়েছে", body: "টাইটেল, ডেসক্রিপশন ও হ্যাশট্যাগ কপি করা হয়েছে।", type: "info" });
+    });
+
+    
+    // ContentDesk Multi-Platform & Native Notification Bridge
+    let selectedPlatform = "all";
+    document.querySelectorAll(".platform-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedPlatform = btn.getAttribute("data-platform");
+        document.querySelectorAll(".platform-pill").forEach(b => {
+          b.classList.toggle("ring-2", b === btn);
+          b.classList.toggle("ring-blue-500", b === btn);
+        });
+        showToast({
+          title: selectedPlatform === "all" ? "সব প্ল্যাটফর্ম নির্বাচিত" : `${selectedPlatform} সিলেক্ট করা হয়েছে`,
+          body: "শিডিউল ও ক্যাপশন টেমপ্লেট নির্বাচিত প্ল্যাটফর্ম অনুযায়ী প্রস্তুত।",
+          type: "info"
+        });
+      });
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    async function scheduleNativePreUploadNotification(video, leadMinutes = 3) {
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
+          const { LocalNotifications } = window.Capacitor.Plugins;
+          await LocalNotifications.requestPermissions();
+          const [y, m, d] = video.date.split("-").map(Number);
+          const [hh, mm] = video.time.split(":").map(Number);
+          const at = new Date(y, m - 1, d, hh, mm - leadMinutes, 0);
+          if (at > new Date()) {
+            await LocalNotifications.schedule({
+              notifications: [{
+                id: Math.floor(Math.random() * 100000),
+                title: `ContentDesk: আর ${leadMinutes} মিনিট বাকি!`,
+                body: `দিন ${video.day}: "${video.title}" রিভিউ করে পাবলিশ করুন।`,
+                schedule: { at }
+              }]
+            });
+          }
+        }
+      } catch (e) {}
+    }
+
+    // Init
+    renderAll();
+    initCharts();
+  </script>
+</body>
+</html>
